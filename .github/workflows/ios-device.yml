@@ -11,6 +11,14 @@ on:
       - "android/app/src/main/assets/www/**"
       - ".github/workflows/ios-device.yml"
   workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS runner. Apple silicon runners can wait in the queue until GitHub cancels the job; Intel ones usually start sooner.
+        type: choice
+        default: macos-15-intel
+        options:
+          - macos-15-intel
+          - macos-15
 
 permissions:
   contents: read
@@ -22,7 +30,8 @@ concurrency:
 jobs:
   ipa:
     name: Unsigned iPhone build
-    runs-on: macos-15
+    # A push has no inputs: it takes the Intel runner too. The iPhone binary is cross-compiled for arm64 either way.
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
