@@ -46,6 +46,11 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         NSCameraUsageDescription: PhoneBox scans the pairing QR code that your desktop agent shows.
         NSLocalNetworkUsageDescription: PhoneBox connects to your paired computer on the local network or Tailscale.
+        # Web pages in widget frames (the Home Assistant dashboard, Custom HTML by address) are often plain http on the
+        # home network, such as http://homeassistant.local:8123. This allows http for local names only; everything
+        # else keeps App Transport Security, and the agent connection stays pinned TLS.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:

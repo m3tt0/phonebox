@@ -144,11 +144,20 @@ struct PanelView: UIViewRepresentable {
                 decisionHandler(.cancel)
                 return
             }
+            // nil for a new window, which createWebViewWith hands to the system browser
+            let mainFrame = navigationAction.targetFrame?.isMainFrame
+            // The panel's own pages, never inside a frame: a framed web page may not load the panel inside itself
+            // (Android refuses panel documents in frames the same way).
             if url.scheme == PanelSchemeHandler.scheme, url.host == PanelSchemeHandler.host {
-                decisionHandler(.allow)
+                decisionHandler(mainFrame == false ? .cancel : .allow)
                 return
             }
-            if url.absoluteString == "about:srcdoc", navigationAction.targetFrame?.isMainFrame == false {
+            // Widget frames: Custom HTML (srcdoc), and a web page by its address (Custom HTML by address, the Home
+            // Assistant dashboard). The panel puts them in sandboxed iframes, so the page keeps its own origin and
+            // storage (a Home Assistant sign-in stays) and cannot reach the panel or move it away. The bridge and the
+            // proxy answer the main frame only. The main frame itself never leaves the panel's origin.
+            if mainFrame == false,
+               url.absoluteString == "about:srcdoc" || url.scheme == "http" || url.scheme == "https" {
                 decisionHandler(.allow)
                 return
             }

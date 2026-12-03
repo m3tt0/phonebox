@@ -144,14 +144,19 @@ for each attached USB device when the pool has room, and favors the last working
   keeps query strings and methods, and returns the agent's status, content type and body unchanged. Only
   `GET` and `POST` are forwarded; redirects are treated as errors, like on Android.
 - The token and certificate pin exist only in native code. The WebView never receives either.
+- Widget frames load in the panel's sandboxed iframes: Custom HTML (`about:srcdoc`) and web pages by address
+  (`http`/`https`, as in the Home Assistant dashboard widget and Custom HTML by address). The page keeps its own
+  origin and storage, so a Home Assistant sign-in stays. The main frame never leaves `phonebox://localhost`, and a
+  framed page cannot load the panel's own pages inside itself.
 
 ## Security notes
 
 - The agent's certificate is self-signed, so identity is the SHA-256 pin from the pairing link. A connection is
   accepted only when the leaf certificate matches it; otherwise the handshake is cancelled and no pairing code
   or request body is sent. There is no fallback to the system trust store.
-- No App Transport Security exception is declared. TLS is never disabled globally and no broad arbitrary-load
-  exception exists.
+- The only App Transport Security exception is `NSAllowsLocalNetworking`, for widget pages served over plain
+  `http` on the home network (such as `http://homeassistant.local:8123`). TLS is never disabled globally and no
+  broad arbitrary-load exception exists; the agent connection is pinned TLS regardless.
 - The answer's `fingerprint` is compared with the link's before the token is stored; a mismatch discards the
   token and shows an error.
 - Pairing only happens after the user confirms the computer name and check code.
